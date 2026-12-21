@@ -1,0 +1,10 @@
+{
+  "product": "SaveInCloud",
+  "channel": "stable",
+  "version": "6.0.0",
+  "minimumVersion": "6.0.0",
+  "mandatory": false,
+  "releaseNotes": "Versão-base registrada. O atualizador ainda não está integrado ao aplicativo.",
+  "packageUrl": "",
+  "sha256": ""
+}
