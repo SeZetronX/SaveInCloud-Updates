@@ -3,7 +3,7 @@ name: Build Acessos SaveInCloud 7.0.2
 on:
   push:
     branches:
-      - build-7.0.2
+      - build-7.0.1
   workflow_dispatch:
 
 permissions:
