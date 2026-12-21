@@ -2,9 +2,9 @@
     "channel":  "stable",
     "mandatory":  false,
     "releaseNotes":  "CorreÃ§Ã£o de acentuaÃ§Ã£o, botÃ£o de atualizaÃ§Ã£o manual e atualizador integrado.",
-    "packageUrl":  "https://github.com/SeZetronX/SaveInCloud-Updates/releases/download/v7.0.2/AcessosSaveInCloud.exe",
+    "packageUrl":  "https://github.com/SeZetronX/SaveInCloud-Updates/releases/download/v7.0.3/AcessosSaveInCloud.exe",
     "minimumVersion":  "7.0.0",
-    "version":  "7.0.2",
+    "version":  "7.0.3",
     "product":  "SaveInCloud",
-    "sha256":  "10adb7efe95ddaa523d79991aa53b386967cb199be2ad0ffa5af41067e7e7680"
+    "sha256":  "56eac076d2f30819f62076423c0427a0130de1a04b7ccc3d9600c81bf664ede7"
 }
