@@ -43,7 +43,7 @@ jobs:
         with:
           tag_name: v7.0.2
           name: Acessos SaveInCloud 7.0.2
-          target_commitish: build-7.0.2
+          target_commitish: build-7.0.1
           files: AcessosSaveInCloud.exe
           overwrite_files: true
           generate_release_notes: true
