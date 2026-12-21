@@ -1,10 +1,10 @@
 {
   "product": "SaveInCloud",
   "channel": "stable",
-  "version": "6.0.0",
-  "minimumVersion": "6.0.0",
+  "version": "7.0.0",
+  "minimumVersion": "7.0.0",
   "mandatory": false,
-  "releaseNotes": "Versão-base registrada. O atualizador ainda não está integrado ao aplicativo.",
-  "packageUrl": "",
-  "sha256": ""
+  "releaseNotes": "Versão 7.0.0 publicada.",
+  "packageUrl": "https://raw.githubusercontent.com/SeZetronX/SaveInCloud-Updates/main/AcessosSaveInCloud.exe",
+  "sha256": "230a712e8d4d44ed5b0ba36cc79267a9b8e24af364d4b0349ade8d4836d96302"
 }
