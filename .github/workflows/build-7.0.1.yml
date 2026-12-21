@@ -1,9 +1,9 @@
-name: Build Acessos SaveInCloud 7.0.1
+name: Build Acessos SaveInCloud 7.0.2
 
 on:
   push:
     branches:
-      - build-7.0.1
+      - build-7.0.2
   workflow_dispatch:
 
 permissions:
@@ -28,7 +28,7 @@ jobs:
           [IO.File]::WriteAllBytes("$PWD\AcessosSaveInCloud.cs", [Convert]::FromBase64String(($csMatch.Groups[1].Value -replace '\s','')))
           [IO.File]::WriteAllBytes("$PWD\AcessosSaveInCloud.ico", [Convert]::FromBase64String(($icoMatch.Groups[1].Value -replace '\s','')))
           $source = Get-Content "AcessosSaveInCloud.cs" -Raw
-          if (-not $source.Contains('const string AppVersion = "7.0.1";')) { throw "A versão 7.0.1 não foi encontrada; compilação cancelada." }
+          if (-not $source.Contains('const string AppVersion = "7.0.2";')) { throw "A versão 7.0.2 não foi encontrada; compilação cancelada." }
           [IO.File]::WriteAllText("$PWD\AcessosSaveInCloud.cs", $source, [System.Text.UTF8Encoding]::new($false))
           $csc = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
           if (-not (Test-Path $csc)) { throw "Compilador C# não encontrado." }
@@ -36,14 +36,14 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "Falha ao compilar o aplicativo." }
           $hash = (Get-FileHash "AcessosSaveInCloud.exe" -Algorithm SHA256).Hash.ToLower()
           $size = (Get-Item "AcessosSaveInCloud.exe").Length
-          "version=7.0.1`nsha256=$hash`nsize=$size" | Set-Content "build-info.txt" -Encoding ASCII
+          "version=7.0.2`nsha256=$hash`nsize=$size" | Set-Content "build-info.txt" -Encoding ASCII
           "SHA256=$hash"
       - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v7.0.1
-          name: Acessos SaveInCloud 7.0.1
-          target_commitish: build-7.0.1
+          tag_name: v7.0.2
+          name: Acessos SaveInCloud 7.0.2
+          target_commitish: build-7.0.2
           files: AcessosSaveInCloud.exe
           overwrite_files: true
           generate_release_notes: true
@@ -60,11 +60,11 @@ jobs:
           $manifest = @{
             product = "SaveInCloud"
             channel = "stable"
-            version = "7.0.1"
+            version = "7.0.2"
             minimumVersion = "7.0.0"
             mandatory = $false
             releaseNotes = "Correção de acentuação, botão de atualização manual e atualizador integrado."
-            packageUrl = "https://github.com/SeZetronX/SaveInCloud-Updates/releases/download/v7.0.1/AcessosSaveInCloud.exe"
+            packageUrl = "https://github.com/SeZetronX/SaveInCloud-Updates/releases/download/v7.0.2/AcessosSaveInCloud.exe"
             sha256 = $hash
           } | ConvertTo-Json
           $bytes = [Text.Encoding]::UTF8.GetBytes($manifest)
@@ -72,5 +72,5 @@ jobs:
           $headers = @{ Authorization = "Bearer $env:GH_TOKEN"; Accept = "application/vnd.github+json"; "X-GitHub-Api-Version" = "2022-11-28" }
           $url = "https://api.github.com/repos/SeZetronX/SaveInCloud-Updates/contents/version.json"
           $old = Invoke-RestMethod -Uri $url -Headers $headers
-          $body = @{ message = "Publish SaveInCloud 7.0.1 update manifest"; content = $content; sha = $old.sha; branch = "main" } | ConvertTo-Json
+          $body = @{ message = "Publish SaveInCloud 7.0.2 update manifest"; content = $content; sha = $old.sha; branch = "main" } | ConvertTo-Json
           Invoke-RestMethod -Method Put -Uri $url -Headers $headers -ContentType "application/json" -Body $body
