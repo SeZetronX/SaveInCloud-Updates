@@ -1,0 +1,50 @@
+name: Build Acessos SaveInCloud 7.0.1
+
+on:
+  push:
+    branches:
+      - build-7.0.1
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Extract source and compile
+        shell: powershell
+        run: |
+          $ErrorActionPreference = "Stop"
+          $bat = Get-Content "INSTALAR_APP.bat" -Raw
+          $csMatch = [regex]::Match($bat, '(?s)###BEGIN:CS###\s*(.*?)\s*###END:CS###')
+          $icoMatch = [regex]::Match($bat, '(?s)###BEGIN:ICO###\s*(.*?)\s*###END:ICO###')
+          if (-not $csMatch.Success) { throw "Bloco CS não encontrado." }
+          if (-not $icoMatch.Success) { throw "Bloco ICO não encontrado." }
+          [IO.File]::WriteAllBytes("$PWD\AcessosSaveInCloud.cs", [Convert]::FromBase64String(($csMatch.Groups[1].Value -replace '\s','')))
+          [IO.File]::WriteAllBytes("$PWD\AcessosSaveInCloud.ico", [Convert]::FromBase64String(($icoMatch.Groups[1].Value -replace '\s','')))
+          $source = Get-Content "AcessosSaveInCloud.cs" -Raw
+          if (-not $source.Contains('const string AppVersion = "7.0.0";')) { throw "A versão-base 7.0.0 não foi encontrada; compilação cancelada." }
+          $source = $source.Replace('const string AppVersion = "7.0.0";', 'const string AppVersion = "7.0.1";')
+          Set-Content "AcessosSaveInCloud.cs" $source -Encoding UTF8
+          $csc = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
+          if (-not (Test-Path $csc)) { throw "Compilador C# não encontrado." }
+          & $csc /nologo /target:winexe /optimize+ /platform:anycpu /win32icon:"$PWD\AcessosSaveInCloud.ico" /out:"$PWD\AcessosSaveInCloud.exe" /reference:System.dll /reference:System.Drawing.dll /reference:System.Windows.Forms.dll "$PWD\AcessosSaveInCloud.cs"
+          if ($LASTEXITCODE -ne 0) { throw "Falha ao compilar o aplicativo." }
+          $hash = (Get-FileHash "AcessosSaveInCloud.exe" -Algorithm SHA256).Hash.ToLower()
+          $size = (Get-Item "AcessosSaveInCloud.exe").Length
+          "version=7.0.1`nsha256=$hash`nsize=$size" | Set-Content "build-info.txt" -Encoding ASCII
+          Get-Content "build-info.txt"
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: AcessosSaveInCloud-7.0.1
+          path: |
+            AcessosSaveInCloud.exe
+            build-info.txt
+          if-no-files-found: error
+          retention-days: 30
