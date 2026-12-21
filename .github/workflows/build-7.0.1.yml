@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -28,23 +28,49 @@ jobs:
           [IO.File]::WriteAllBytes("$PWD\AcessosSaveInCloud.cs", [Convert]::FromBase64String(($csMatch.Groups[1].Value -replace '\s','')))
           [IO.File]::WriteAllBytes("$PWD\AcessosSaveInCloud.ico", [Convert]::FromBase64String(($icoMatch.Groups[1].Value -replace '\s','')))
           $source = Get-Content "AcessosSaveInCloud.cs" -Raw
-          if (-not $source.Contains('const string AppVersion = "7.0.0";')) { throw "A versão-base 7.0.0 não foi encontrada; compilação cancelada." }
-          $source = $source.Replace('const string AppVersion = "7.0.0";', 'const string AppVersion = "7.0.1";')
-          Set-Content "AcessosSaveInCloud.cs" $source -Encoding UTF8
+          if (-not $source.Contains('const string AppVersion = "7.0.1";')) { throw "A versão 7.0.1 não foi encontrada; compilação cancelada." }
+          [IO.File]::WriteAllText("$PWD\AcessosSaveInCloud.cs", $source, [System.Text.UTF8Encoding]::new($false))
           $csc = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
           if (-not (Test-Path $csc)) { throw "Compilador C# não encontrado." }
-          & $csc /nologo /target:winexe /optimize+ /platform:anycpu /win32icon:"$PWD\AcessosSaveInCloud.ico" /out:"$PWD\AcessosSaveInCloud.exe" /reference:System.dll /reference:System.Drawing.dll /reference:System.Windows.Forms.dll "$PWD\AcessosSaveInCloud.cs"
+          & $csc /nologo /target:winexe /optimize+ /platform:anycpu /codepage:65001 /win32icon:"$PWD\AcessosSaveInCloud.ico" /out:"$PWD\AcessosSaveInCloud.exe" /reference:System.dll /reference:System.Drawing.dll /reference:System.Windows.Forms.dll "$PWD\AcessosSaveInCloud.cs"
           if ($LASTEXITCODE -ne 0) { throw "Falha ao compilar o aplicativo." }
           $hash = (Get-FileHash "AcessosSaveInCloud.exe" -Algorithm SHA256).Hash.ToLower()
           $size = (Get-Item "AcessosSaveInCloud.exe").Length
           "version=7.0.1`nsha256=$hash`nsize=$size" | Set-Content "build-info.txt" -Encoding ASCII
-          Get-Content "build-info.txt"
-      - name: Upload build artifact
-        uses: actions/upload-artifact@v4
+          "SHA256=$hash"
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
         with:
-          name: AcessosSaveInCloud-7.0.1
-          path: |
-            AcessosSaveInCloud.exe
-            build-info.txt
-          if-no-files-found: error
-          retention-days: 30
+          tag_name: v7.0.1
+          name: Acessos SaveInCloud 7.0.1
+          target_commitish: build-7.0.1
+          files: AcessosSaveInCloud.exe
+          overwrite_files: true
+          generate_release_notes: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Publish update manifest
+        shell: powershell
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $ErrorActionPreference = "Stop"
+          $hash = (Get-FileHash "AcessosSaveInCloud.exe" -Algorithm SHA256).Hash.ToLower()
+          $manifest = @{
+            product = "SaveInCloud"
+            channel = "stable"
+            version = "7.0.1"
+            minimumVersion = "7.0.0"
+            mandatory = $false
+            releaseNotes = "Correção de acentuação, botão de atualização manual e atualizador integrado."
+            packageUrl = "https://github.com/SeZetronX/SaveInCloud-Updates/releases/download/v7.0.1/AcessosSaveInCloud.exe"
+            sha256 = $hash
+          } | ConvertTo-Json
+          $bytes = [Text.Encoding]::UTF8.GetBytes($manifest)
+          $content = [Convert]::ToBase64String($bytes)
+          $headers = @{ Authorization = "Bearer $env:GH_TOKEN"; Accept = "application/vnd.github+json"; "X-GitHub-Api-Version" = "2022-11-28" }
+          $url = "https://api.github.com/repos/SeZetronX/SaveInCloud-Updates/contents/version.json"
+          $old = Invoke-RestMethod -Uri $url -Headers $headers
+          $body = @{ message = "Publish SaveInCloud 7.0.1 update manifest"; content = $content; sha = $old.sha; branch = "main" } | ConvertTo-Json
+          Invoke-RestMethod -Method Put -Uri $url -Headers $headers -ContentType "application/json" -Body $body
