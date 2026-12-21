@@ -45,7 +45,7 @@ if exist "%CSC64%" (
   goto :erro
 )
 
-"%CSC%" /nologo /target:winexe /optimize+ /platform:anycpu /win32icon:"%TMPPKG%\AcessosSaveInCloud.ico" /out:"%APPDIR%\AcessosSaveInCloud.exe" /reference:System.dll /reference:System.Drawing.dll /reference:System.Windows.Forms.dll "%TMPPKG%\AcessosSaveInCloud.cs"
+"%CSC%" /nologo /target:winexe /optimize+ /platform:anycpu /codepage:65001 /win32icon:"%TMPPKG%\AcessosSaveInCloud.ico" /out:"%APPDIR%\AcessosSaveInCloud.exe" /reference:System.dll /reference:System.Drawing.dll /reference:System.Windows.Forms.dll "%TMPPKG%\AcessosSaveInCloud.cs"
 if errorlevel 1 goto :erro
 
 copy /y "%TMPPKG%\AcessosSaveInCloud.ico" "%APPDIR%\AcessosSaveInCloud.ico" >nul
