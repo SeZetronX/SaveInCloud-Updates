@@ -1,0 +1,13 @@
+# Local build outputs
+bin/
+obj/
+*.pdb
+*.user
+*.suo
+
+# Secrets and local configuration
+.env
+*.env
+secrets/
+credentials/
+config.local.json
